@@ -5,7 +5,7 @@ Source of truth: *FairChance PRD / MVP / Claude Master Build Prompt v1.0 (2026-1
 ## Done (first usable MVP slice)
 
 - [x] Sprint 0: repo was empty; initialized Next.js 16 + TypeScript + Tailwind v4; no secrets committed; `.env.example`.
-- [x] Sprint 1: dark design system (PRD palette), responsive shell with mobile bottom nav, landing, onboarding (all steps skippable), home, accessible forms, plus empty, loading, error, no-source and needs-more-facts states.
+- [x] Sprint 1: public-service design system (light, USWDS-style; replaced the original dark theme at the founder's request), responsive shell with a header menu on mobile, landing, onboarding (all steps skippable), home, accessible forms, plus empty, loading, error, no-source and needs-more-facts states.
 - [x] Sprint 2: source register with versioned, hashed snapshots captured from official pages; source type and review status; correction log; `/sources` page.
 - [x] Sprint 3: rights library, 14 topics, location and stage filters, per-topic Verify panel.
 - [x] Sprint 4: Ask flow with deterministic classification, clarification gates, location-first rule selection, word-for-word proof check, and unsupported material claims blocked.

@@ -1,48 +1,73 @@
 @import "tailwindcss";
 
+/*
+ * Public-service design tokens, modeled on the U.S. Web Design System palette:
+ * white pages, navy header, one strong blue for actions and links, plain
+ * left-bordered alerts. FairChance is NOT a government website and must never
+ * present itself as one; the styling is about clarity and trust.
+ */
 @theme {
-  --color-midnight: #0b1220;
-  --color-surface: #111c2e;
-  --color-surface-2: #16233a;
-  --color-line: #263449;
-  --color-line-strong: #34465f;
-  --color-ink: #f8fafc;
-  --color-muted: #a8b3c7;
-  --color-faint: #7d8aa3;
-  --color-accent: #3b82f6;
-  --color-accent-strong: #2563eb;
-  --color-accent-soft: #93c5fd;
-  --color-ok: #4ade80;
-  --color-warn: #fbbf24;
-  --color-bad: #f87171;
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-}
-
-:root {
-  color-scheme: dark;
+  --color-page: #ffffff;
+  --color-shade: #f0f0f0;
+  --color-shade-2: #e6e6e6;
+  --color-line: #dfe1e2;
+  --color-line-strong: #a9aeb1;
+  --color-ink: #1b1b1b;
+  --color-body: #3d4551;
+  --color-muted: #565c65;
+  --color-navy: #162e51;
+  --color-navy-2: #1a4480;
+  --color-primary: #005ea2;
+  --color-primary-dark: #1a4480;
+  --color-primary-light: #d9e8f6;
+  --color-primary-lighter: #eff6fb;
+  --color-visited: #54278f;
+  --color-info: #00bde3;
+  --color-info-light: #e7f6f8;
+  --color-warn: #ffbe2e;
+  --color-warn-light: #faf3d1;
+  --color-ok: #00a91c;
+  --color-ok-dark: #008817;
+  --color-ok-light: #ecf3ec;
+  --color-bad: #d54309;
+  --color-bad-light: #f4e3db;
+  --color-focus: #2491ff;
+  --font-sans: var(--font-public-sans), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, "Times New Roman", serif;
 }
 
 html {
-  background: var(--color-midnight);
+  background: var(--color-page);
   -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--color-midnight);
+  overflow-x: clip;
+  background: var(--color-page);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
 }
 
-::selection {
-  background: rgb(59 130 246 / 0.35);
+/* Links look like links. */
+.prose-link,
+main a:not([class]) {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+main a:not([class]):hover {
+  color: var(--color-primary-dark);
+}
+main a:not([class]):visited {
+  color: var(--color-visited);
 }
 
-/* Visible keyboard focus everywhere. */
+/* Thick, high-contrast focus ring (USWDS-style). */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-accent-soft);
-  outline-offset: 2px;
-  border-radius: 6px;
+  outline: 0.25rem solid var(--color-focus);
+  outline-offset: 0;
 }
 
 details > summary {

@@ -85,6 +85,10 @@ npm run check        # snapshot, typecheck, lint, tests, production build
 
 Requires Node 20+. Built with Next.js 16 (App Router, Cache Components), TypeScript, Tailwind CSS v4, Zod and Vitest.
 
+### Design
+
+The interface follows public-service design conventions modeled on the U.S. Web Design System: white pages, a navy navigation bar, Public Sans type, square-cornered controls, underlined links, and left-bordered alert boxes. Design tokens are in `src/app/globals.css` and shared components in `src/components/ui.tsx`. FairChance is **not** a government website. The identity strip at the top of every page and the footer say so, and the design must never imitate a specific agency's branding or the official ".gov" banner.
+
 ### Environment variables
 
 None are required. See [.env.example](.env.example):

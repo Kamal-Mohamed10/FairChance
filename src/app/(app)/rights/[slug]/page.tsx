@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { RuleAnswerView, VerifyPanel } from "@/components/rule-answer";
-import { Card, PageHeader } from "@/components/ui";
+import { Alert, Breadcrumb, PageHeader } from "@/components/ui";
 import { ruleAnswerForTopicPage } from "@/legal/engine";
 import { SOURCES } from "@/legal/registry";
 import { TOPICS, TOPIC_BY_SLUG } from "@/legal/topics";
@@ -23,15 +22,14 @@ export async function generateMetadata({ params }: PageProps<"/rights/[slug]">):
 function Panel({ answers }: { answers: RuleAnswer[] }) {
   if (!answers.length) {
     return (
-      <Card>
-        <p className="font-medium text-ink">Coverage not yet verified</p>
-        <p className="mt-1 text-sm text-muted">We couldn&apos;t verify this topic against approved official text for this location, so we&apos;re not showing an explanation.</p>
-      </Card>
+      <Alert tone="warning" title="Coverage not yet verified">
+        <p>We could not verify this topic against approved official text for this location, so we are not showing an explanation.</p>
+      </Alert>
     );
   }
   const ids = new Set(answers.flatMap((a) => a.claims.flatMap((c) => c.support.map((s) => s.source?.id))));
   return (
-    <div className="space-y-4">
+    <div className="space-y-8">
       {answers.map((a) => (
         <RuleAnswerView key={a.ruleKey} answer={a} />
       ))}
@@ -42,7 +40,7 @@ function Panel({ answers }: { answers: RuleAnswer[] }) {
 
 export default function TopicPage({ params }: PageProps<"/rights/[slug]">) {
   return (
-    <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-surface" />}>
+    <Suspense fallback={<p className="text-body">Loading…</p>}>
       <TopicBody params={params} />
     </Suspense>
   );
@@ -58,17 +56,18 @@ async function TopicBody({ params }: { params: PageProps<"/rights/[slug]">["para
   for (const j of topic.jurisdictions) panels[j] = <Panel answers={build(j)} />;
 
   return (
-    <div>
-      <Link href="/rights" className="mb-4 inline-flex min-h-10 items-center gap-1 text-sm text-muted hover:text-ink">
-        <ArrowLeft size={16} aria-hidden /> All topics
-      </Link>
-      <PageHeader eyebrow="Know your rights" title={topic.title}>
+    <div className="max-w-[52rem]">
+      <Breadcrumb items={[{ href: "/home", label: "Home" }, { href: "/rights", label: "Know your rights" }, { label: "Topic" }]} />
+      <PageHeader title={topic.title}>
         {topic.summary}
       </PageHeader>
       <JurisdictionView panels={panels} />
-      <p className="mt-6 text-sm text-muted">
-        Have a specific situation? <Link href="/ask" className="text-accent-soft hover:underline">Ask FairChance</Link> or <Link href="/help" className="text-accent-soft hover:underline">find free legal help</Link>.
-      </p>
+      <div className="mt-10 border-t-4 border-navy bg-shade p-5">
+        <h2 className="text-lg font-bold text-ink">Have a specific situation?</h2>
+        <p className="mt-1 text-body">
+          <Link href="/ask">Ask a question</Link> or <Link href="/help">find free legal help</Link>.
+        </p>
+      </div>
     </div>
   );
 }

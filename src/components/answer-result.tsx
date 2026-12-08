@@ -1,64 +1,63 @@
-import { AlertTriangle, Info, Scale, ShieldAlert } from "lucide-react";
 import type { AnswerResult, Notice } from "@/legal/types";
 import { RuleAnswerView, VerifyPanel } from "./rule-answer";
-import { Badge, Card, LegalInfoNotice } from "./ui";
+import { Alert, Badge, LegalInfoNotice } from "./ui";
 
-const STATUS_BADGE: Record<AnswerResult["status"], { tone: "ok" | "warn" | "bad" | "neutral"; label: string }> = {
-  source_supported: { tone: "ok", label: "Source-supported" },
-  source_supported_pending_review: { tone: "ok", label: "Source-supported · not yet lawyer-reviewed" },
-  needs_more_facts: { tone: "warn", label: "Needs more facts" },
+const STATUS: Record<AnswerResult["status"], { tone: "ok" | "warn" | "bad" | "neutral"; label: string }> = {
+  source_supported: { tone: "ok", label: "Matches official sources" },
+  source_supported_pending_review: { tone: "ok", label: "Matches official sources · not yet reviewed by a lawyer" },
+  needs_more_facts: { tone: "warn", label: "We need more information" },
   not_verified: { tone: "bad", label: "Not verified" },
-  out_of_scope: { tone: "neutral", label: "Outside our coverage" },
+  out_of_scope: { tone: "neutral", label: "Outside what we cover" },
 };
 
-function NoticeCard({ n }: { n: Notice }) {
-  const Icon = n.kind === "escalate" ? ShieldAlert : n.kind === "policy" ? Scale : n.kind === "deadline" ? AlertTriangle : Info;
-  const tone = n.kind === "escalate" || n.kind === "deadline" ? "border-warn/30 bg-warn/[0.05]" : "border-line bg-surface";
+function NoticeBox({ n }: { n: Notice }) {
+  const tone = n.kind === "escalate" || n.kind === "deadline" ? "warning" : "info";
   return (
-    <div role="note" className={`flex gap-3 rounded-2xl border p-4 ${tone}`}>
-      <Icon size={18} className={n.kind === "escalate" || n.kind === "deadline" ? "mt-0.5 shrink-0 text-warn" : "mt-0.5 shrink-0 text-accent-soft"} aria-hidden />
-      <div>
-        <p className="font-medium text-ink">{n.title}</p>
-        <p className="mt-1 text-sm leading-relaxed text-muted">{n.body}</p>
-      </div>
-    </div>
+    <Alert tone={tone} title={n.title}>
+      <p>{n.body}</p>
+    </Alert>
   );
 }
 
 export function AnswerResultView({ result, onClarify }: { result: AnswerResult; onClarify?: (key: string, value: string) => void }) {
-  const badge = STATUS_BADGE[result.status];
+  const status = STATUS[result.status];
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge tone={badge.tone}>{badge.label}</Badge>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center gap-3 border-b-2 border-ink pb-3">
+        <h2 className="text-2xl font-bold text-ink">Answer</h2>
+        <Badge tone={status.tone}>{status.label}</Badge>
       </div>
 
       {result.clarifications.map((c) => (
-        <Card key={c.key} className="border-accent/30">
-          <p className="font-medium text-ink">{c.question}</p>
-          <p className="mt-1 text-sm text-muted">{c.why}</p>
+        <fieldset key={c.key} className="border-l-8 border-primary bg-primary-lighter px-5 py-4">
+          <legend className="sr-only">{c.question}</legend>
+          <p className="text-lg font-bold text-ink" aria-hidden>
+            {c.question}
+          </p>
+          <p className="mt-1 text-body">{c.why}</p>
           {onClarify && (
-            <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={c.question}>
+            <ul className="mt-3 space-y-2">
               {c.options.map((o) => (
-                <button key={o.value} type="button" onClick={() => onClarify(c.key, o.value)} className="min-h-10 rounded-full border border-line-strong bg-surface-2 px-3 py-1.5 text-left text-sm text-ink hover:border-accent">
-                  {o.label}
-                </button>
+                <li key={o.value}>
+                  <button type="button" onClick={() => onClarify(c.key, o.value)} className="w-full rounded-[0.25rem] border-2 border-line-strong bg-page px-4 py-2.5 text-left text-ink hover:border-primary">
+                    {o.label}
+                  </button>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
-          {result.answers.length > 0 && <p className="mt-3 text-xs text-faint">Below is general information that may apply. Answering will narrow it.</p>}
-        </Card>
+          {result.answers.length > 0 && <p className="mt-3 text-base text-muted">General information that may apply is shown below. Answering will narrow it down.</p>}
+        </fieldset>
       ))}
 
       {result.notices.map((n) => (
-        <NoticeCard key={n.title} n={n} />
+        <NoticeBox key={n.title} n={n} />
       ))}
 
       {result.answers.length === 0 && result.status !== "needs_more_facts" && (
-        <Card>
-          <p className="font-medium text-ink">{result.headline}</p>
-          <p className="mt-1 text-sm text-muted">We only answer when we can point to official law or guidance. We won&apos;t guess.</p>
-        </Card>
+        <Alert tone="warning" title={result.headline}>
+          <p>We only answer when we can point to official law or guidance. We will not guess.</p>
+        </Alert>
       )}
 
       {result.answers.map((a) => (

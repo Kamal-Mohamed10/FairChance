@@ -64,7 +64,7 @@ describe("PRD must-pass legal scenarios", () => {
   it("7. NYC conditional offer withdrawn over a conviction: Fair Chance Process and five business days", () => {
     const r = answerQuestion({ question: "I got a conditional offer in Brooklyn but they want to withdraw it because of my conviction.", context: ctx() });
     expect(r.context.jurisdiction).toBe("nyc");
-    expect(ruleKeys(r)).toContain("nyc-fair-chance-process-applicant");
+    expect(ruleKeys(r)[0]).toBe("nyc-fair-chance-process-applicant");
     expect(claimIds(r)).toEqual(expect.arrayContaining(["fca-process-steps", "fca-five-days"]));
   });
 

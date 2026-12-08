@@ -58,7 +58,8 @@ export function selectRules(topics: Topic[], ctx: { jurisdiction: Jurisdiction; 
   // Current employees in NYC get the employee rule instead of applicant-only process rules.
   if (j === "nyc" && ["current_employee", "discipline_termination"].includes(ctx.stage)) picked = picked.filter((r) => r.key !== "nyc-fair-chance-process-applicant");
 
-  const order = (r: LegalRule) => (r.topics.findIndex((t) => topics.includes(t)) + 100) % 100;
+  // Rank by the earliest-matching topic in the question (topic patterns are listed most-specific first).
+  const order = (r: LegalRule) => Math.min(99, ...r.topics.map((t) => topics.indexOf(t)).filter((i) => i >= 0));
   return [...new Set(picked)].sort((a, b) => order(a) - order(b)).slice(0, 3);
 }
 

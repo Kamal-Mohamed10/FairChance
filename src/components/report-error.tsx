@@ -1,6 +1,5 @@
 "use client";
 
-import { Flag } from "lucide-react";
 import { useState } from "react";
 
 /**
@@ -12,20 +11,20 @@ export function ReportErrorButton({ context }: { context: string }) {
   const url = process.env.NEXT_PUBLIC_ERROR_REPORT_URL;
   return (
     <div>
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-sm text-muted hover:text-ink">
-        <Flag size={14} aria-hidden /> Report a possible error
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="text-base text-primary underline underline-offset-2 hover:text-primary-dark">
+        Report a possible error
       </button>
       {open && (
-        <div role="status" className="mt-2 max-w-sm rounded-xl border border-line bg-surface-2 p-3 text-sm text-muted">
+        <div role="status" className="mt-2 max-w-[36rem] border-l-4 border-line-strong bg-shade px-4 py-3 text-base text-body">
           {url ? (
             <>
-              Thank you. Tell us what looks wrong. Please don&apos;t include personal details.{" "}
-              <a className="text-accent-soft underline" href={`${url}${url.includes("?") ? "&" : "?"}rules=${encodeURIComponent(context)}`} target="_blank" rel="noopener noreferrer">
+              Thank you. Tell us what looks wrong, and please do not include personal details.{" "}
+              <a className="text-primary underline" href={`${url}${url.includes("?") ? "&" : "?"}rules=${encodeURIComponent(context)}`} target="_blank" rel="noopener noreferrer">
                 Open the report form
               </a>
             </>
           ) : (
-            <>Error reporting isn&apos;t connected yet in this preview. Until it is, please check the official source linked above. Corrections will be published in the correction log.</>
+            <>Error reporting is not connected yet in this preview. Until it is, please check the official source linked above. Corrections are published on the Official sources page.</>
           )}
         </div>
       )}

@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Download, Trash2 } from "lucide-react";
-import { buttonStyles, Card, PageHeader } from "@/components/ui";
+import { Alert, Breadcrumb, buttonStyles, PageHeader } from "@/components/ui";
 import { clearContext, JURISDICTION_LABEL, STAGE_LABEL, useUserContext } from "@/lib/context-store";
 import { localJournal, useLocalJournal } from "@/lib/journal";
 import { RECORD_OPTIONS } from "@/legal/options";
+
+const h2 = "border-b-2 border-ink pb-2 text-2xl font-bold text-ink";
 
 export default function ProfilePage() {
   const [ctx] = useUserContext();
@@ -25,48 +26,72 @@ export default function ProfilePage() {
   };
 
   return (
-    <div>
-      <PageHeader eyebrow="Profile" title="Your situation and your data" />
+    <div className="max-w-[44rem]">
+      <Breadcrumb items={[{ href: "/home", label: "Home" }, { label: "Privacy and my data" }]} />
+      <PageHeader title="Privacy and my data" />
 
-      <Card>
-        <h2 className="font-semibold text-ink">Your situation</h2>
-        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-          <dt className="text-faint">Job location</dt>
-          <dd className="text-ink">{JURISDICTION_LABEL[ctx.jurisdiction]}</dd>
-          <dt className="text-faint">Stage</dt>
-          <dd className="text-ink">{STAGE_LABEL[ctx.stage]}</dd>
-          <dt className="text-faint">Record category</dt>
-          <dd className="text-ink">{RECORD_OPTIONS.find((o) => o.value === ctx.recordType)?.label ?? "Not shared"}</dd>
-          <dt className="text-faint">Language</dt>
-          <dd className="text-ink">English (more languages planned)</dd>
+      <section aria-labelledby="situation">
+        <h2 id="situation" className={h2}>
+          Your situation
+        </h2>
+        <dl className="divide-y divide-line border-b border-line">
+          {[
+            ["Job location", JURISDICTION_LABEL[ctx.jurisdiction]],
+            ["Stage", STAGE_LABEL[ctx.stage]],
+            ["Type of record", RECORD_OPTIONS.find((o) => o.value === ctx.recordType)?.label ?? "Not shared"],
+            ["Language", "English (more languages are planned)"],
+          ].map(([k, v]) => (
+            <div key={k} className="grid gap-1 py-3 sm:grid-cols-[12rem_1fr_auto]">
+              <dt className="font-bold text-ink">{k}</dt>
+              <dd className="text-body">{v}</dd>
+              {k !== "Language" && (
+                <dd>
+                  <Link href="/onboarding" className="text-primary underline underline-offset-2">
+                    Change<span className="sr-only"> {k.toLowerCase()}</span>
+                  </Link>
+                </dd>
+              )}
+            </div>
+          ))}
         </dl>
-        <Link href="/onboarding" className={`${buttonStyles.secondary} mt-4`}>
-          Update
-        </Link>
-      </Card>
+      </section>
 
-      <Card className="mt-4">
-        <h2 className="font-semibold text-ink">Privacy</h2>
-        <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-muted">
-          <li>No account is needed. Your situation and journal are stored only in this browser.</li>
-          <li>Questions you ask are processed to produce an answer and are not stored or logged by FairChance.</li>
-          <li>No analytics, advertising, or session-replay tools are used.</li>
+      <section aria-labelledby="privacy" className="mt-12">
+        <h2 id="privacy" className={h2}>
+          How your information is handled
+        </h2>
+        <ul className="mt-4 list-disc space-y-2 pl-6 text-body">
+          <li>You do not need an account. Your situation and journal are stored only in this web browser.</li>
+          <li>Questions you ask are used to produce an answer and are not stored or logged by FairChance.</li>
+          <li>We do not use analytics, advertising, or session-recording tools.</li>
           <li>Your content is never used to train AI models.</li>
         </ul>
-        <Link href="/privacy" className="mt-3 inline-block text-sm text-accent-soft hover:underline">
-          Read the privacy notice
-        </Link>
-      </Card>
+        <p className="mt-4">
+          <Link href="/privacy">Read the full privacy notice</Link>
+        </p>
+      </section>
 
-      <Card className="mt-4">
-        <h2 className="font-semibold text-ink">Export or delete</h2>
-        <p className="mt-1 text-sm text-muted">{journal.length} journal entr{journal.length === 1 ? "y" : "ies"} on this device.</p>
-        <div className="mt-4 flex flex-wrap gap-2">
+      <section aria-labelledby="data" className="mt-12">
+        <h2 id="data" className={h2}>
+          Download or delete your data
+        </h2>
+        <p className="mt-4 text-body">
+          There {journal.length === 1 ? "is 1 journal entry" : `are ${journal.length} journal entries`} on this device.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-3">
           <button type="button" className={buttonStyles.secondary} onClick={exportData}>
-            <Download size={15} aria-hidden /> Export my data
+            Download my data
           </button>
-          {confirm ? (
-            <>
+          {!confirm && (
+            <button type="button" className={buttonStyles.danger} onClick={() => setConfirm(true)}>
+              Delete all my data
+            </button>
+          )}
+        </div>
+        {confirm && (
+          <Alert tone="error" title="Delete all your data from this device?" className="mt-6">
+            <p>This permanently erases your saved situation and all journal entries. It cannot be undone.</p>
+            <div className="mt-3 flex flex-wrap gap-3">
               <button
                 type="button"
                 className={buttonStyles.danger}
@@ -77,25 +102,18 @@ export default function ProfilePage() {
                   setDone(true);
                 }}
               >
-                Yes, erase everything
+                Yes, delete everything
               </button>
-              <button type="button" className={buttonStyles.ghost} onClick={() => setConfirm(false)}>
+              <button type="button" className={buttonStyles.secondary} onClick={() => setConfirm(false)}>
                 Cancel
               </button>
-            </>
-          ) : (
-            <button type="button" className={buttonStyles.danger} onClick={() => setConfirm(true)}>
-              <Trash2 size={15} aria-hidden /> Delete all my data
-            </button>
-          )}
-        </div>
-        {confirm && <p className="mt-2 text-sm text-warn">This permanently erases your saved situation and all journal entries from this device. It can&apos;t be undone.</p>}
-        {done && (
-          <p role="status" className="mt-2 text-sm text-ok">
-            Your data has been erased from this device.
-          </p>
+            </div>
+          </Alert>
         )}
-      </Card>
+        {done && (
+          <Alert tone="success" title="Your data has been deleted from this device." className="mt-6" />
+        )}
+      </section>
     </div>
   );
 }

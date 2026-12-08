@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ChevronRight, Lock, Plus } from "lucide-react";
 import { IncidentForm } from "@/components/incident-form";
-import { buttonStyles, Card, PageHeader } from "@/components/ui";
+import { Alert, Breadcrumb, buttonStyles, PageHeader } from "@/components/ui";
 import { JOURNAL_STAGES, localJournal, useLocalJournal } from "@/lib/journal";
 
 export default function JournalPage() {
@@ -14,18 +13,20 @@ export default function JournalPage() {
 
   return (
     <div>
-      <PageHeader eyebrow="Incident Journal" title="Your private record">
-        Write down what an employer asked or said, and when. Clear notes help if you later talk to an agency or a lawyer. FairChance doesn&apos;t draw legal conclusions from your entries.
+      <Breadcrumb items={[{ href: "/home", label: "Home" }, { label: "My journal" }]} />
+      <PageHeader title="My journal">
+        Write down what an employer asked or said, and when. Clear notes help if you later contact an agency or a lawyer. FairChance does not draw legal conclusions from your entries.
       </PageHeader>
 
-      <p className="mb-4 flex items-start gap-2 rounded-xl border border-line bg-surface p-3 text-sm text-muted">
-        <Lock size={16} className="mt-0.5 shrink-0 text-accent-soft" aria-hidden />
-        Entries are stored only on this device, in this browser. They are not sent to FairChance. Clearing your browser data, or deleting them in Profile, erases them.
-      </p>
+      <Alert tone="info" title="Stored on this device only" className="mb-8 max-w-[44rem]">
+        <p>Entries stay in this web browser and are not sent to FairChance. Clearing your browser data, or deleting them under &ldquo;Privacy and my data,&rdquo; erases them.</p>
+      </Alert>
 
       {adding ? (
-        <Card>
-          <h2 className="mb-4 font-semibold text-ink">New entry</h2>
+        <section aria-labelledby="new-entry" className="border-t-4 border-navy pt-4">
+          <h2 id="new-entry" className="mb-6 text-2xl font-bold text-ink">
+            New entry
+          </h2>
           <IncidentForm
             onSave={(v) => {
               localJournal.create(v);
@@ -33,33 +34,46 @@ export default function JournalPage() {
             }}
             onCancel={() => setAdding(false)}
           />
-        </Card>
+        </section>
       ) : (
         <button type="button" className={buttonStyles.primary} onClick={() => setAdding(true)}>
-          <Plus size={16} aria-hidden /> New entry
+          Add an entry
         </button>
       )}
 
-      <ul className="mt-6 space-y-2">
-        {sorted.map((i) => (
-          <li key={i.id}>
-            <Link href={`/journal/${i.id}`} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 hover:border-line-strong">
-              <span className="flex-1">
-                <span className="text-xs text-faint">
-                  {i.occurredAt ?? "No date"} · {JOURNAL_STAGES.find((s) => s.value === i.stage)?.label}
-                </span>
-                <span className="mt-1 block font-medium text-ink">{i.employerName || "Employer not noted"}</span>
-                <span className="mt-0.5 line-clamp-2 block text-sm text-muted">{i.whatWasAsked || i.notes}</span>
-              </span>
-              <ChevronRight size={18} className="shrink-0 text-faint" aria-hidden />
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {sorted.length > 0 && (
+        <table className="mt-10 w-full max-w-[56rem] border-collapse text-left">
+          <caption className="mb-2 text-left text-xl font-bold text-ink">Your entries ({sorted.length})</caption>
+          <thead className="hidden sm:table-header-group">
+            <tr className="border-b-2 border-ink">
+              <th scope="col" className="py-2 pr-4">Date</th>
+              <th scope="col" className="py-2 pr-4">Employer</th>
+              <th scope="col" className="py-2 pr-4">Stage</th>
+              <th scope="col" className="py-2">What was asked or said</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sorted.map((i) => (
+              <tr key={i.id} className="block border-b border-line py-3 sm:table-row sm:py-0">
+                <td className="block align-top text-body sm:table-cell sm:py-3 sm:pr-4">{i.occurredAt ?? "No date"}</td>
+                <td className="block align-top sm:table-cell sm:py-3 sm:pr-4">
+                  <Link href={`/journal/${i.id}`} className="font-bold text-primary underline underline-offset-2">
+                    {i.employerName || "Employer not noted"}
+                  </Link>
+                </td>
+                <td className="block align-top text-body sm:table-cell sm:py-3 sm:pr-4">{JOURNAL_STAGES.find((s) => s.value === i.stage)?.label}</td>
+                <td className="block align-top text-body sm:table-cell sm:py-3">
+                  <span className="line-clamp-2">{i.whatWasAsked || i.notes}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
       {sorted.length === 0 && !adding && (
-        <div className="mt-6 rounded-2xl border border-dashed border-line p-6 text-center">
-          <p className="font-medium text-ink">No entries yet</p>
-          <p className="mt-1 text-sm text-muted">When something happens in a hiring conversation or at work, a quick note with the date can make a big difference later.</p>
+        <div className="mt-10 max-w-[44rem] border border-line bg-shade p-6">
+          <h2 className="text-lg font-bold text-ink">You have no entries yet</h2>
+          <p className="mt-1 text-body">When something happens in a hiring conversation or at work, a short note with the date can make a big difference later.</p>
         </div>
       )}
     </div>

@@ -1,11 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
 import { IncidentForm } from "@/components/incident-form";
-import { buttonStyles, Card } from "@/components/ui";
+import { Alert, Breadcrumb, buttonStyles } from "@/components/ui";
 import { JOURNAL_STAGES, localJournal, useLocalJournal } from "@/lib/journal";
 
 export function IncidentDetail() {
@@ -17,18 +15,15 @@ export function IncidentDetail() {
   const [confirming, setConfirming] = useState(false);
 
   return (
-    <div>
-      <Link href="/journal" className="mb-4 inline-flex min-h-10 items-center gap-1 text-sm text-muted hover:text-ink">
-        <ArrowLeft size={16} aria-hidden /> Journal
-      </Link>
+    <div className="max-w-[44rem]">
+      <Breadcrumb items={[{ href: "/home", label: "Home" }, { href: "/journal", label: "My journal" }, { label: "Entry" }]} />
       {!item ? (
-        <Card>
-          <p className="font-medium text-ink">Entry not found on this device</p>
-          <p className="mt-1 text-sm text-muted">Journal entries are stored only in the browser where they were written.</p>
-        </Card>
+        <Alert tone="warning" title="This entry is not on this device">
+          <p>Journal entries are stored only in the web browser where they were written.</p>
+        </Alert>
       ) : editing ? (
-        <Card>
-          <h1 className="mb-4 text-lg font-semibold text-ink">Edit entry</h1>
+        <>
+          <h1 className="mb-6 text-[2rem] font-bold text-ink">Edit entry</h1>
           <IncidentForm
             initial={item}
             submitLabel="Save changes"
@@ -38,39 +33,43 @@ export function IncidentDetail() {
             }}
             onCancel={() => setEditing(false)}
           />
-        </Card>
+        </>
       ) : (
-        <Card>
-          <p className="text-xs text-faint">{JOURNAL_STAGES.find((s) => s.value === item.stage)?.label}</p>
-          <h1 className="mt-1 text-xl font-semibold text-ink">{item.employerName || "Employer not noted"}</h1>
-          {item.jobTitle && <p className="text-sm text-muted">{item.jobTitle}</p>}
+        <>
+          <h1 className="text-[2rem] font-bold leading-tight text-ink">{item.employerName || "Employer not noted"}</h1>
+          <dl className="mt-6 divide-y divide-line border-y border-line">
+            {[
+              ["Date", item.occurredAt ?? "Not noted"],
+              ["Stage", JOURNAL_STAGES.find((s) => s.value === item.stage)?.label ?? ""],
+              ["Job title", item.jobTitle || "Not noted"],
+              ["What was asked or said", item.whatWasAsked || "Not noted"],
+              ["Notes", item.notes || "None"],
+            ].map(([k, val]) => (
+              <div key={k} className="grid gap-1 py-3 sm:grid-cols-[12rem_1fr]">
+                <dt className="font-bold text-ink">{k}</dt>
+                <dd className="whitespace-pre-wrap text-body">{val}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-3 text-base text-muted">
+            Written {new Date(item.createdAt).toLocaleString()}
+            {item.updatedAt !== item.createdAt && `. Last changed ${new Date(item.updatedAt).toLocaleString()}`}.
+          </p>
 
-          <ol className="mt-5 space-y-4 border-l border-line pl-4">
-            <li>
-              <p className="text-xs uppercase tracking-wide text-faint">{item.occurredAt ?? "Date not noted"}</p>
-              <p className="mt-1 text-sm font-medium text-ink">What was asked or said</p>
-              <p className="mt-1 whitespace-pre-wrap text-muted">{item.whatWasAsked || "Not noted"}</p>
-            </li>
-            {item.notes && (
-              <li>
-                <p className="text-sm font-medium text-ink">Notes</p>
-                <p className="mt-1 whitespace-pre-wrap text-muted">{item.notes}</p>
-              </li>
-            )}
-            <li>
-              <p className="text-xs text-faint">
-                Written {new Date(item.createdAt).toLocaleString()}
-                {item.updatedAt !== item.createdAt && ` · edited ${new Date(item.updatedAt).toLocaleString()}`}
-              </p>
-            </li>
-          </ol>
-
-          <div className="mt-6 flex flex-wrap gap-2">
-            <button type="button" className={buttonStyles.secondary} onClick={() => setEditing(true)}>
-              <Pencil size={15} aria-hidden /> Edit
+          <div className="mt-8 flex flex-wrap gap-3">
+            <button type="button" className={buttonStyles.primary} onClick={() => setEditing(true)}>
+              Edit entry
             </button>
-            {confirming ? (
-              <>
+            {!confirming && (
+              <button type="button" className={buttonStyles.secondary} onClick={() => setConfirming(true)}>
+                Delete entry
+              </button>
+            )}
+          </div>
+          {confirming && (
+            <Alert tone="error" title="Delete this entry permanently?" className="mt-6">
+              <p>This cannot be undone.</p>
+              <div className="mt-3 flex flex-wrap gap-3">
                 <button
                   type="button"
                   className={buttonStyles.danger}
@@ -79,20 +78,15 @@ export function IncidentDetail() {
                     router.push("/journal");
                   }}
                 >
-                  Yes, delete permanently
+                  Yes, delete it
                 </button>
-                <button type="button" className={buttonStyles.ghost} onClick={() => setConfirming(false)}>
-                  Keep it
+                <button type="button" className={buttonStyles.secondary} onClick={() => setConfirming(false)}>
+                  No, keep it
                 </button>
-              </>
-            ) : (
-              <button type="button" className={buttonStyles.danger} onClick={() => setConfirming(true)}>
-                <Trash2 size={15} aria-hidden /> Delete
-              </button>
-            )}
-          </div>
-          <p className="mt-4 text-xs text-faint">Want to understand your rights for this situation? <Link href="/ask" className="text-accent-soft hover:underline">Ask FairChance</Link> (your journal entry is not shared).</p>
-        </Card>
+              </div>
+            </Alert>
+          )}
+        </>
       )}
     </div>
   );

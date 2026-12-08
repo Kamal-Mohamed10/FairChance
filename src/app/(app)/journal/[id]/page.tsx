@@ -3,7 +3,7 @@ import { IncidentDetail } from "./incident-detail";
 
 export default function IncidentPage() {
   return (
-    <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-surface" />}>
+    <Suspense fallback={<p className="text-body">Loading…</p>}>
       <IncidentDetail />
     </Suspense>
   );

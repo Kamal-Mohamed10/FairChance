@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowRight, Eye, MessageCircleQuestion, XCircle } from "lucide-react";
-import { Badge, buttonStyles, Card, cx, LegalInfoNotice, PageHeader } from "@/components/ui";
+import { Breadcrumb, buttonStyles, cx, LegalInfoNotice, PageHeader } from "@/components/ui";
 import { SCENARIOS } from "@/lib/interview";
+
+const field = "mt-2 block w-full rounded-[0.25rem] border-2 border-ink bg-page px-3 py-2 text-ink";
 
 export default function InterviewPage() {
   const router = useRouter();
@@ -23,88 +24,120 @@ export default function InterviewPage() {
 
   return (
     <div>
-      <PageHeader eyebrow="Interview Coach" title="Practice the conversation">
-        Pick a scenario, try your own response, then compare it with some suggestions. Practice answers stay on this screen and aren&apos;t saved.
+      <Breadcrumb items={[{ href: "/home", label: "Home" }, { label: "Interview practice" }]} />
+      <PageHeader title="Interview practice">
+        Choose a situation, write how you would respond, then compare it with some suggestions. Your practice answers are not saved.
       </PageHeader>
 
-      <div role="tablist" aria-label="Scenarios" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2">
-        {SCENARIOS.map((x) => (
-          <button key={x.id} role="tab" aria-selected={x.id === id} type="button" onClick={() => pick(x.id)} className={cx("min-h-10 shrink-0 rounded-full border px-3.5 text-sm", x.id === id ? "border-accent bg-accent/15 text-ink" : "border-line text-muted hover:text-ink")}>
-            {x.title}
-          </button>
-        ))}
-      </div>
-
-      <Card className="mt-4" role="tabpanel">
-        <div className="flex flex-wrap gap-2">
-          <Badge tone="accent">{s.where === "nyc" ? "Job in NYC" : "Job elsewhere in NYS"}</Badge>
-          <Badge>{s.stage}</Badge>
-        </div>
-        <p className="mt-4 text-xs uppercase tracking-wide text-faint">The employer says</p>
-        <blockquote className="mt-1 rounded-xl border-l-2 border-accent/60 bg-surface-2/60 px-4 py-3 text-lg leading-snug text-ink">&ldquo;{s.employerSays}&rdquo;</blockquote>
-
-        <label htmlFor="draft" className="mt-5 block text-sm font-medium text-ink">
-          How would you respond?
-        </label>
-        <textarea id="draft" value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} placeholder="Type your response, or just think it through…" className="mt-2 block w-full rounded-xl border border-line bg-midnight/40 px-3 py-2 text-ink placeholder:text-faint focus:border-accent/70 focus:outline-none" />
-        <button type="button" onClick={() => setRevealed(true)} className={cx(buttonStyles.secondary, "mt-3")} aria-expanded={revealed}>
-          <Eye size={16} aria-hidden /> Show suggestions
-        </button>
-
-        {revealed && (
-          <div className="mt-5 space-y-3" aria-live="polite">
-            <p className="text-xs text-faint">These are optional starting points, not required wording. Use your own words and always be truthful. Whether they fit depends on your facts.</p>
-            {s.approaches.map((a) => (
-              <figure key={a.label} className="rounded-xl border border-line bg-surface-2/60 p-4">
-                <figcaption className="text-xs font-medium uppercase tracking-wide text-accent-soft">{a.label}</figcaption>
-                <p className="mt-2 text-ink">{a.text}</p>
-                <p className="mt-2 text-sm text-muted">{a.note}</p>
-              </figure>
+      <div className="grid gap-10 lg:grid-cols-[18rem_1fr]">
+        <nav aria-label="Practice situations">
+          <h2 className="text-lg font-bold text-ink">Situations</h2>
+          <ul className="mt-2 border-t border-line">
+            {SCENARIOS.map((x) => (
+              <li key={x.id} className="border-b border-line">
+                <button
+                  type="button"
+                  aria-current={x.id === id ? "true" : undefined}
+                  onClick={() => pick(x.id)}
+                  className={cx("block w-full border-l-4 px-3 py-3 text-left text-base", x.id === id ? "border-primary bg-primary-lighter font-bold text-primary" : "border-transparent text-ink hover:bg-shade")}
+                >
+                  {x.title}
+                </button>
+              </li>
             ))}
-            <div className="rounded-xl border border-line p-4">
-              <p className="text-sm font-medium text-ink">Avoid</p>
-              <ul className="mt-2 space-y-1.5 text-sm text-muted">
-                {s.avoid.map((x) => (
-                  <li key={x} className="flex gap-2">
-                    <XCircle size={15} className="mt-0.5 shrink-0 text-bad/80" aria-hidden /> {x}
+          </ul>
+        </nav>
+
+        <div className="max-w-[44rem]">
+          <h2 className="text-2xl font-bold text-ink">{s.title}</h2>
+          <dl className="mt-2 flex flex-wrap gap-x-6 text-base">
+            <div className="flex gap-2">
+              <dt className="font-semibold text-ink">Job location:</dt>
+              <dd className="text-body">{s.where === "nyc" ? "New York City" : "Elsewhere in New York State"}</dd>
+            </div>
+            <div className="flex gap-2">
+              <dt className="font-semibold text-ink">Stage:</dt>
+              <dd className="text-body">{s.stage}</dd>
+            </div>
+          </dl>
+
+          <div className="mt-5 border-l-8 border-navy bg-shade px-5 py-4">
+            <p className="font-bold text-ink">The employer says:</p>
+            <p className="mt-1 font-serif text-xl leading-snug text-ink">&ldquo;{s.employerSays}&rdquo;</p>
+          </div>
+
+          <label htmlFor="draft" className="mt-6 block text-lg font-bold text-ink">
+            How would you respond?
+          </label>
+          <span className="block text-base text-muted">Optional. You can also just think it through.</span>
+          <textarea id="draft" value={draft} onChange={(e) => setDraft(e.target.value)} rows={4} className={field} />
+          {!revealed && (
+            <button type="button" onClick={() => setRevealed(true)} className={cx(buttonStyles.primary, "mt-4")}>
+              Show suggested responses
+            </button>
+          )}
+
+          {revealed && (
+            <section className="mt-8" aria-labelledby="suggestions">
+              <h3 id="suggestions" className="text-xl font-bold text-ink">
+                Suggested responses
+              </h3>
+              <p className="mt-1 text-muted">These are optional starting points, not required wording. Use your own words and always tell the truth. Whether they fit depends on your situation.</p>
+              <ol className="mt-4 space-y-4">
+                {s.approaches.map((a) => (
+                  <li key={a.label} className="border-l-4 border-primary bg-primary-lighter px-4 py-3">
+                    <p className="font-bold text-ink">{a.label}</p>
+                    <p className="mt-1 text-ink">&ldquo;{a.text}&rdquo;</p>
+                    <p className="mt-2 text-base text-body">
+                      <span className="font-semibold">Why: </span>
+                      {a.note}
+                    </p>
                   </li>
                 ))}
-              </ul>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Link href={`/rights/${s.topicSlug}`} className={buttonStyles.secondary}>
-                See the law for this <ArrowRight size={15} aria-hidden />
-              </Link>
-              <Link href={`/ask?q=${encodeURIComponent(s.askPrompt)}`} className={buttonStyles.ghost}>
-                Ask about this scenario
-              </Link>
-            </div>
-          </div>
-        )}
-      </Card>
+              </ol>
+              <div className="mt-6 border-l-8 border-bad bg-bad-light px-5 py-4">
+                <p className="font-bold text-ink">Avoid</p>
+                <ul className="mt-1 list-disc space-y-1 pl-6 text-ink">
+                  {s.avoid.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link href={`/rights/${s.topicSlug}`} className={buttonStyles.secondary}>
+                  Read the law for this situation
+                </Link>
+                <Link href={`/ask?q=${encodeURIComponent(s.askPrompt)}`} className={buttonStyles.ghost}>
+                  Ask about this situation
+                </Link>
+              </div>
+            </section>
+          )}
 
-      <Card className="mt-4">
-        <h2 className="flex items-center gap-2 font-semibold text-ink">
-          <MessageCircleQuestion size={18} className="text-accent-soft" aria-hidden /> Got a different question from an employer?
-        </h2>
-        <p className="mt-1 text-sm text-muted">Enter what they asked, and include where the job is and the stage (for example: &ldquo;in Queens, before an offer&rdquo;). We&apos;ll check it against the official sources.</p>
-        <form
-          className="mt-3"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (custom.trim()) router.push(`/ask?q=${encodeURIComponent(`The employer asked: "${custom.trim()}"`)}`);
-          }}
-        >
-          <label htmlFor="custom" className="sr-only">
-            The employer&apos;s question
-          </label>
-          <input id="custom" value={custom} onChange={(e) => setCustom(e.target.value)} maxLength={500} placeholder="e.g. Do you have any pending cases?" className="block min-h-11 w-full rounded-xl border border-line bg-midnight/40 px-3 text-ink placeholder:text-faint focus:border-accent/70 focus:outline-none" />
-          <button type="submit" className={cx(buttonStyles.primary, "mt-3")} disabled={!custom.trim()}>
-            Check this question
-          </button>
-        </form>
-      </Card>
-      <LegalInfoNotice className="mt-6" />
+          <section className="mt-12 border-t-4 border-navy bg-shade p-5" aria-labelledby="other-q">
+            <h2 id="other-q" className="text-xl font-bold text-ink">
+              Were you asked something else?
+            </h2>
+            <p className="mt-1 text-body">Enter what the employer asked. If you can, include where the job is and the stage, for example &ldquo;in Queens, before an offer.&rdquo;</p>
+            <form
+              className="mt-3"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (custom.trim()) router.push(`/ask?q=${encodeURIComponent(`The employer asked: "${custom.trim()}"`)}`);
+              }}
+            >
+              <label htmlFor="custom" className="block font-bold text-ink">
+                The employer&apos;s question
+              </label>
+              <input id="custom" value={custom} onChange={(e) => setCustom(e.target.value)} maxLength={500} className={cx(field, "min-h-11")} />
+              <button type="submit" className={cx(buttonStyles.primary, "mt-3")} disabled={!custom.trim()}>
+                Check this question
+              </button>
+            </form>
+          </section>
+          <LegalInfoNotice className="mt-8" />
+        </div>
+      </div>
     </div>
   );
 }

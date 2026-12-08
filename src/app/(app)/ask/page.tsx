@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Ask" };
 
 export default function AskPage() {
   return (
-    <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-surface" />}>
+    <Suspense fallback={<p className="text-body">Loading…</p>}>
       <AskClient />
     </Suspense>
   );

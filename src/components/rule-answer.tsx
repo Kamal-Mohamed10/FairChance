@@ -1,46 +1,42 @@
-import { ChevronRight, ExternalLink as ExternalIcon, ShieldCheck } from "lucide-react";
 import type { CheckedClaim, LegalSource, RuleAnswer } from "@/legal/types";
-import { Badge, Card, ExternalLink, LegalInfoNotice, ReviewBadge, SourceTypeBadge, SupportBadge } from "./ui";
+import { Badge, ExternalLink, LegalInfoNotice, ReviewBadge, SourceTypeBadge } from "./ui";
 import { ReportErrorButton } from "./report-error";
 
-function Section({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="border-t border-line/70 pt-4">
-      <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-ink">
-        <span aria-hidden className="grid h-5 w-5 place-items-center rounded-full bg-surface-2 text-[0.65rem] text-muted">{n}</span>
-        {title}
-      </h3>
-      <div className="text-[0.95rem] leading-relaxed text-muted">{children}</div>
+    <section className="mt-6">
+      <h4 className="text-lg font-bold text-ink">{title}</h4>
+      <div className="mt-2 text-body">{children}</div>
     </section>
   );
 }
 
+const shortPin = (s: CheckedClaim["support"][number]) => s.pinpoint !== s.source?.citationLabel.replace(/^N\.Y\. (Correct|Exec)\. Law /, "");
+
 function ClaimItem({ claim }: { claim: CheckedClaim }) {
   return (
-    <li className="rounded-xl border border-line/80 bg-midnight/40 p-3">
-      <div className="mb-1 flex flex-wrap items-center gap-2">
-        <SupportBadge status={claim.status} />
-        <span className="text-[0.7rem] uppercase tracking-wide text-faint">Plain-language summary</span>
-      </div>
-      <p className="text-ink/95">{claim.text}</p>
-      <details className="group mt-2">
-        <summary className="inline-flex items-center gap-1 text-sm text-accent-soft">
-          <ChevronRight size={14} className="chev transition-transform" aria-hidden /> Check the actual law
+    <li className="border-l-4 border-line-strong py-1 pl-4">
+      <p className="text-ink">{claim.text}</p>
+      <details className="mt-1">
+        <summary className="inline-flex items-center gap-1 text-base text-primary underline underline-offset-2">
+          <span className="chev inline-block transition-transform" aria-hidden>
+            ▸
+          </span>
+          Read the exact wording ({claim.support.map((s) => s.source?.citationLabel).filter((v, i, a) => a.indexOf(v) === i).join("; ")})
         </summary>
-        <div className="mt-2 space-y-2">
+        <div className="mt-2 space-y-3">
           {claim.support.map((s, i) => (
-            <figure key={i} className="rounded-lg border-l-2 border-accent/60 bg-surface-2/60 px-3 py-2">
-              <figcaption className="mb-1 flex flex-wrap items-center gap-2 text-xs text-faint">
-                <span className="uppercase tracking-wide">Exact quotation</span>
+            <figure key={i} className="border border-line bg-shade p-4">
+              <figcaption className="mb-2 flex flex-wrap items-center gap-2 text-base">
                 {s.source && <SourceTypeBadge type={s.source.sourceType} />}
-                <span className="font-medium text-muted">{s.source?.citationLabel}</span>
-                {s.pinpoint !== s.source?.citationLabel.replace(/^N\.Y\. (Correct|Exec)\. Law /, "") && <span>· {s.pinpoint}</span>}
+                <span className="font-bold text-ink">{s.source?.citationLabel}</span>
+                {shortPin(s) && <span className="text-muted">{s.pinpoint}</span>}
               </figcaption>
-              <blockquote className="font-serif text-[0.92rem] italic leading-relaxed text-ink/90">“{s.quote}”</blockquote>
+              <blockquote className="font-serif text-[1.0625rem] leading-relaxed text-ink">&ldquo;{s.quote}&rdquo;</blockquote>
               {s.source && (
-                <ExternalLink href={s.source.canonicalUrl} className="mt-1 inline-block text-xs">
-                  Open official source
-                </ExternalLink>
+                <p className="mt-2 text-base">
+                  <ExternalLink href={s.source.canonicalUrl}>Read the full text on the official website</ExternalLink>
+                </p>
               )}
             </figure>
           ))}
@@ -56,77 +52,87 @@ export function VerifyPanel({ sources, answers }: { sources: LegalSource[]; answ
   const couldNot = [...new Set(answers.flatMap((a) => a.couldNotVerify))];
   const removed = answers.flatMap((a) => a.removedClaims);
   return (
-    <Card aria-labelledby="verify-title" className="border-accent/30 bg-gradient-to-b from-accent/[0.06] to-surface">
-      <h2 id="verify-title" className="flex items-center gap-2 text-base font-semibold text-ink">
-        <ShieldCheck size={18} className="text-accent-soft" aria-hidden /> Verify this answer
+    <section aria-labelledby="verify-title" className="border-2 border-navy">
+      <h2 id="verify-title" className="bg-navy px-5 py-3 text-xl font-bold text-white">
+        Verify this answer
       </h2>
-      <p className="mt-1 text-sm text-muted">Every statement above is tied to the exact words of an official source. Open the source and read it yourself.</p>
-      <ul className="mt-4 space-y-3">
-        {sources.map((s) => (
-          <li key={s.id} className="rounded-xl border border-line bg-midnight/40 p-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <SourceTypeBadge type={s.sourceType} />
-              <ReviewBadge status={s.reviewStatus} />
-            </div>
-            <p className="mt-2 font-medium text-ink">{s.title}</p>
-            <p className="text-xs text-faint">{s.publisher}</p>
-            <p className="mt-1 text-sm text-muted">Sections used: {[...(pinpoints.get(s.id) ?? [])].join("; ")}</p>
-            <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-faint">
-              <dt>Text captured</dt>
-              <dd className="text-muted">{s.capturedAt}</dd>
-              {s.officialRevisionDate && (
-                <>
-                  <dt>Official revision shown</dt>
-                  <dd className="text-muted">{s.officialRevisionDate}</dd>
-                </>
-              )}
-              {s.effectiveNote && (
-                <>
-                  <dt>Currency note</dt>
-                  <dd className="text-muted">{s.effectiveNote}</dd>
-                </>
-              )}
-              <dt>Version</dt>
-              <dd className="break-all font-mono text-[0.65rem] text-muted">{s.versionId}</dd>
-            </dl>
-            <a href={s.canonicalUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-accent/40 px-3 text-sm font-medium text-accent-soft hover:bg-accent/10">
-              Open official source <ExternalIcon size={14} aria-hidden />
-              <span className="sr-only"> (opens {new URL(s.canonicalUrl).hostname} in a new tab)</span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <div className="p-5">
+        <p className="text-body">Every statement above comes from the official sources below. You can read each one yourself.</p>
+        <table className="mt-4 w-full border-collapse text-left text-base">
+          <caption className="sr-only">Official sources used in this answer</caption>
+          <thead className="hidden sm:table-header-group">
+            <tr className="border-b-2 border-ink">
+              <th scope="col" className="py-2 pr-4 font-bold">Source</th>
+              <th scope="col" className="py-2 pr-4 font-bold">Sections used</th>
+              <th scope="col" className="py-2 font-bold">Text captured</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sources.map((s) => (
+              <tr key={s.id} className="block border-b border-line py-3 sm:table-row sm:py-0">
+                <td className="block py-1 align-top sm:table-cell sm:py-3 sm:pr-4">
+                  <span className="flex flex-wrap gap-2">
+                    <SourceTypeBadge type={s.sourceType} />
+                    <ReviewBadge status={s.reviewStatus} />
+                  </span>
+                  <span className="mt-2 block font-bold text-ink">{s.title}</span>
+                  <span className="block text-muted">{s.publisher}</span>
+                  <ExternalLink href={s.canonicalUrl} className="mt-1 inline-block">
+                    Open official source
+                  </ExternalLink>
+                </td>
+                <td className="block py-1 align-top text-body sm:table-cell sm:py-3 sm:pr-4">
+                  <span className="font-semibold sm:hidden">Sections used: </span>
+                  {[...(pinpoints.get(s.id) ?? [])].join("; ")}
+                </td>
+                <td className="block py-1 align-top text-body sm:table-cell sm:py-3">
+                  <span className="font-semibold sm:hidden">Text captured: </span>
+                  {s.capturedAt}
+                  {s.officialRevisionDate && <span className="block text-muted">Official revision {s.officialRevisionDate}</span>}
+                  <span className="mt-1 block break-all font-mono text-[0.75rem] text-muted">{s.versionId}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
 
-      {(couldNot.length > 0 || removed.length > 0) && (
-        <div className="mt-4">
-          <h3 className="text-sm font-semibold text-ink">What we could not verify</h3>
-          <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-muted">
-            {couldNot.map((c) => (
-              <li key={c}>{c}</li>
-            ))}
-            {removed.map((c) => (
-              <li key={c.id}>A statement was removed because the proof check could not match it to source text.</li>
-            ))}
-          </ul>
+        {(couldNot.length > 0 || removed.length > 0) && (
+          <div className="mt-6">
+            <h3 className="text-lg font-bold text-ink">What we could not verify</h3>
+            <ul className="mt-2 list-disc space-y-1 pl-6 text-body">
+              {couldNot.map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+              {removed.map((c) => (
+                <li key={c.id}>A statement was removed because it could not be matched to the official text.</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <details className="mt-6">
+          <summary className="inline-flex items-center gap-1 text-lg font-bold text-primary underline underline-offset-2">
+            <span className="chev inline-block transition-transform" aria-hidden>
+              ▸
+            </span>
+            How we reached this answer
+          </summary>
+          <ol className="mt-3 list-decimal space-y-2 pl-6 text-body">
+            <li>We used the job location and stage you gave us. New York City rules are never applied to jobs outside the city.</li>
+            <li>We matched your question to topics written from official New York and federal sources.</li>
+            <li>We checked every statement against the official text, word for word. Statements that did not match were removed. If an important one did not match, the whole answer was withheld.</li>
+            <li>No AI writes these answers. The wording is prepared in advance and checked. It still needs review by a lawyer.</li>
+          </ol>
+        </details>
+
+        <div className="mt-6 border-t border-line pt-4">
+          <LegalInfoNotice />
+          <div className="mt-3">
+            <ReportErrorButton context={answers.map((a) => a.ruleKey).join(",")} />
+          </div>
         </div>
-      )}
-
-      <details className="mt-4">
-        <summary className="inline-flex items-center gap-1 text-sm font-medium text-accent-soft">
-          <ChevronRight size={14} className="chev transition-transform" aria-hidden /> How we reached this answer
-        </summary>
-        <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-muted">
-          <li>We used the job location and stage you gave us. New York City rules are never applied to jobs outside NYC.</li>
-          <li>We matched your question to curated rule records written from official New York and federal sources.</li>
-          <li>A proof check compared every statement with the captured official text. A statement that couldn&apos;t be matched word for word was removed. If an important one failed, we withheld the whole answer.</li>
-          <li>No AI model writes these answers from memory. The wording is pre-written and checked, and a lawyer still needs to review it.</li>
-        </ol>
-      </details>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <LegalInfoNotice className="max-w-md" />
-        <ReportErrorButton context={answers.map((a) => a.ruleKey).join(",")} />
       </div>
-    </Card>
+    </section>
   );
 }
 
@@ -134,68 +140,77 @@ export function RuleAnswerView({ answer, showFullHeader = true }: { answer: Rule
   const lawClaims = answer.claims.filter((c) => c.kind !== "exception");
   const exceptions = answer.claims.filter((c) => c.kind === "exception");
   return (
-    <Card className="space-y-4">
+    <article className="border border-line-strong">
       {showFullHeader && (
-        <div>
-          <div className="mb-2 flex flex-wrap gap-2">
-            <Badge tone="ok">Source-supported</Badge>
-            {answer.escalate && <Badge tone="warn">Get a legal review</Badge>}
-          </div>
-          <h2 className="text-lg font-semibold leading-snug text-ink">{answer.title}</h2>
-        </div>
+        <header className="border-b border-line bg-shade px-5 py-4">
+          <h3 className="text-xl font-bold leading-snug text-ink">{answer.title}</h3>
+          {answer.escalate && (
+            <p className="mt-2">
+              <Badge tone="warn">We recommend talking to a lawyer about this</Badge>
+            </p>
+          )}
+        </header>
       )}
-      <Section n={1} title="Short answer">
-        <p className="text-ink">{answer.shortAnswer}</p>
-      </Section>
-      <Section n={2} title="Why this may apply to you">
-        <p>{answer.whyItMayApply}</p>
-      </Section>
-      <Section n={3} title="What the law says">
-        <ul className="space-y-2">
-          {lawClaims.map((c) => (
-            <ClaimItem key={c.id} claim={c} />
-          ))}
-        </ul>
-      </Section>
-      <Section n={4} title="Important exceptions and missing facts">
-        {exceptions.length > 0 && (
-          <ul className="mb-3 space-y-2">
-            {exceptions.map((c) => (
+      <div className="px-5 pb-6">
+        <div className="mt-5 border-l-8 border-info bg-info-light px-5 py-4">
+          <h4 className="text-lg font-bold text-ink">Short answer</h4>
+          <p className="mt-1 text-ink">{answer.shortAnswer}</p>
+        </div>
+
+        <Section title="Why this may apply to you">
+          <p>{answer.whyItMayApply}</p>
+        </Section>
+
+        <Section title="What the law says">
+          <ul className="space-y-4">
+            {lawClaims.map((c) => (
               <ClaimItem key={c.id} claim={c} />
             ))}
           </ul>
-        )}
-        <p className="text-sm font-medium text-ink">What depends on your situation</p>
-        <ul className="mb-2 mt-1 list-disc space-y-1 pl-5 text-sm">
-          {answer.dependsOn.map((d) => (
-            <li key={d}>{d}</li>
-          ))}
-        </ul>
-        <p className="text-sm font-medium text-ink">Questions that could change this answer</p>
-        <ul className="mt-1 list-disc space-y-1 pl-5 text-sm">
-          {answer.questionsThatChange.map((d) => (
-            <li key={d}>{d}</li>
-          ))}
-        </ul>
-      </Section>
-      {answer.scripts.length > 0 && (
-        <Section n={5} title="What you could say (optional)">
-          <p className="mb-2 text-xs text-faint">Suggestions only. Use your own words, and always be truthful. Whether these fit depends on your facts.</p>
-          {answer.scripts.map((s) => (
-            <figure key={s.label} className="mb-2 rounded-xl border border-line bg-surface-2/60 p-3">
-              <figcaption className="mb-1 text-xs font-medium uppercase tracking-wide text-faint">{s.label}</figcaption>
-              <p className="text-ink/95">{s.text}</p>
-            </figure>
-          ))}
         </Section>
-      )}
-      <Section n={answer.scripts.length > 0 ? 6 : 5} title="Practical next steps">
-        <ul className="list-disc space-y-1 pl-5">
-          {answer.nextSteps.map((s) => (
-            <li key={s}>{s}</li>
-          ))}
-        </ul>
-      </Section>
-    </Card>
+
+        <Section title="Exceptions and facts that could change this">
+          {exceptions.length > 0 && (
+            <ul className="mb-5 space-y-4">
+              {exceptions.map((c) => (
+                <ClaimItem key={c.id} claim={c} />
+              ))}
+            </ul>
+          )}
+          <p className="font-bold text-ink">It depends on:</p>
+          <ul className="mb-4 mt-1 list-disc space-y-1 pl-6">
+            {answer.dependsOn.map((d) => (
+              <li key={d}>{d}</li>
+            ))}
+          </ul>
+          <p className="font-bold text-ink">Questions that could change this answer:</p>
+          <ul className="mt-1 list-disc space-y-1 pl-6">
+            {answer.questionsThatChange.map((d) => (
+              <li key={d}>{d}</li>
+            ))}
+          </ul>
+        </Section>
+
+        {answer.scripts.length > 0 && (
+          <Section title="What you could say (optional)">
+            <p className="mb-3 text-muted">These are suggestions only. Use your own words and always tell the truth. Whether they fit depends on your situation.</p>
+            {answer.scripts.map((s) => (
+              <figure key={s.label} className="mb-3 border-l-4 border-primary bg-primary-lighter px-4 py-3">
+                <figcaption className="font-bold text-ink">{s.label}</figcaption>
+                <p className="mt-1 text-ink">{s.text}</p>
+              </figure>
+            ))}
+          </Section>
+        )}
+
+        <Section title="What you can do next">
+          <ol className="list-decimal space-y-1.5 pl-6">
+            {answer.nextSteps.map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+          </ol>
+        </Section>
+      </div>
+    </article>
   );
 }
